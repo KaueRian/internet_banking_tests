@@ -1,0 +1,191 @@
+openapi: 3.1.0
+info:
+  title: Internet Banking API
+  version: 1.0.0
+servers:
+  - url: http://127.0.0.1:5000
+paths:
+  /saldo/{conta_id}:
+    get:
+      summary: Retorna o saldo atual de uma conta.
+      parameters:
+        - name: conta_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Saldo retornado com sucesso.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  conta_id:
+                    type: integer
+                  titular:
+                    type: string
+                  saldo:
+                    type: number
+                required:
+                  - conta_id
+                  - titular
+                  - saldo
+        '404':
+          description: Conta não encontrada.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  erro:
+                    type: string
+                required:
+                  - erro
+
+  /transferencia:
+    post:
+      summary: Realiza uma transferência entre duas contas.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                origem:
+                  type: integer
+                destino:
+                  type: integer
+                valor:
+                  type: number
+              required:
+                - origem
+                - destino
+                - valor
+      responses:
+        '200':
+          description: Transferência realizada.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  mensagem:
+                    type: string
+                  valor:
+                    type: number
+                required:
+                  - mensagem
+                  - valor
+        '400':
+          description: Corpo da requisição inválido ou campos obrigatórios ausentes.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  erro:
+                    type: string
+                required:
+                  - erro
+        '404':
+          description: Conta de origem ou destino não encontrada.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  erro:
+                    type: string
+                required:
+                  - erro
+        '422':
+          description: Erro de negócio (valor não positivo, contas iguais, saldo insuficiente).
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  erro:
+                    type: string
+                  saldo_atual:
+                    type: number
+                required:
+                  - erro
+        '500':
+          description: Erro interno.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  erro:
+                    type: string
+                  detalhe:
+                    type: string
+                required:
+                  - erro
+                  - detalhe
+
+  /extrato/{conta_id}:
+    get:
+      summary: Retorna o histórico de transferências de uma conta.
+      parameters:
+        - name: conta_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Extrato retornado com sucesso.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  conta_id:
+                    type: integer
+                  titular:
+                    type: string
+                  saldo_atual:
+                    type: number
+                  historico:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: integer
+                        origem:
+                          type: integer
+                        destino:
+                          type: integer
+                        valor:
+                          type: number
+                        data_hora:
+                          type: string
+                      required:
+                        - id
+                        - origem
+                        - destino
+                        - valor
+                        - data_hora
+                required:
+                  - conta_id
+                  - titular
+                  - saldo_atual
+                  - historico
+        '404':
+          description: Conta não encontrada.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  erro:
+                    type: string
+                required:
+                  - erro
